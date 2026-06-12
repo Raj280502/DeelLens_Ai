@@ -1,6 +1,7 @@
-from fastapi import FastAPI 
-from app.api.routes import health
+from fastapi import FastAPI
+from app.api.routes import health, users
 from app.core.config import settings
+from app.models import user, document  # noqa: F401 - ensure all models are registered with SQLAlchemy
 
 
 app=FastAPI(title=settings.PROJECT_NAME)
@@ -9,6 +10,11 @@ app.include_router(
     health.router,
     prefix=settings.API_V1_PREFIX,
     tags=["Health"],
+)
+app.include_router(
+    users.router,
+    prefix=settings.API_V1_PREFIX,
+    tags=["Users"],
 )
 
 @app.get("/")
