@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from app.api.routes import health, users, documents
 from app.core.config import settings
-from app.models import user, document  # noqa: F401 - ensure all models are registered with SQLAlchemy
+from app.models import user, document, chunk  # noqa: F401 - ensure all models are registered with SQLAlchemy
 
 
 app=FastAPI(title=settings.PROJECT_NAME)

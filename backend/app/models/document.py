@@ -16,3 +16,4 @@ class Document(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     owner: Mapped["User"] = relationship(back_populates="documents")
+    chunks:Mapped[list["DocumentChunk"]]=relationship(back_populates="document")

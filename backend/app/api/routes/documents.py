@@ -8,7 +8,9 @@ from app.db.deps import get_db
 from app.models.document import Document
 from app.models.user import User
 from app.schemas.document import DocumentResponse
+from app.models.chunk import DocumentChunk
 from app.services.pdf import extract_text_from_pdf
+from app.services.text import chunk_text
 
 router = APIRouter()
 
@@ -45,6 +47,18 @@ def upload_document(owner_id: int = Form(...), file: UploadFile = File(...), db:
     db.commit()
     db.refresh(document)
 
+    if extracted_text:
+        chunks = chunk_text(extracted_text)
+
+        for index, chunk_content in enumerate(chunks):
+            chunk = DocumentChunk(
+                document_id=document.id,
+                chunk_index=index,
+                content=chunk_content,
+            )
+            db.add(chunk)
+        db.commit()
+
     return document
 
 
@@ -52,3 +66,19 @@ def upload_document(owner_id: int = Form(...), file: UploadFile = File(...), db:
 def list_documents(db: Session = Depends(get_db)):
     documents = db.query(Document).all()
     return documents
+
+@router.get("/documents/{document_id}/chunks")
+def get_document_chunks(document_id:int,db:Session=Depends(get_db)):
+    document=db.query(Document).filter(Document.id==document_id)
+    if document is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found",
+        )
+    chunks=(
+        db.query(DocumentChunk)
+        .filter(DocumentChunk.document_id == document_id)
+        .order_by(DocumentChunk.chunk_index)
+        .all()
+    )
+    return chunks 

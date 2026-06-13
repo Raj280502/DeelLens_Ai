@@ -24,7 +24,7 @@ def upgrade() -> None:
     op.create_table('documents',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('file_name', sa.String(length=255), nullable=False),
-    sa.Column('original_file_path', sa.String(length=500), nullable=False),
+    sa.Column('stored_file_path', sa.String(length=500), nullable=False),
     sa.Column('extracted_text', sa.String(), nullable=True),
     sa.Column('owner_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
